@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "drone-sar-sim"
-version = "0.0.1"
+dynamic = ["version"]
 description = "Simulator of an autonomous search-and-rescue drone in mountainous terrain"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -15,3 +15,6 @@ dev = ["pytest"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.dynamic]
+version = {attr = "dronesar.__version__"}
