@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      ZIP_NAME: drone-sar-sim-${{ github.ref_name }}-windows.zip
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install package with dev and build dependencies
+        run: pip install -e ".[dev,build]"
+
+      - name: Check that tag matches package version
+        run: |
+          $version = python -c "import dronesar; print(dronesar.__version__)"
+          if ("v$version" -ne "${{ github.ref_name }}") {
+            Write-Error "Tag ${{ github.ref_name }} does not match package version $version"
+            exit 1
+          }
+
+      - name: Run tests
+        run: pytest -v
+
+      - name: Build executable
+        run: pyinstaller --name drone-sar-sim --paths src src/dronesar/__main__.py
+
+      - name: Create zip archive
+        run: Compress-Archive -Path dist/drone-sar-sim -DestinationPath $env:ZIP_NAME
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" "$env:ZIP_NAME" --title "${{ github.ref_name }}" --generate-notes
