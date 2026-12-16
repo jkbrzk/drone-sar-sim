@@ -1,2 +1,2 @@
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 PROGRAM_NAME = "Drone SAR Simulator"
