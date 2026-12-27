@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Simulator of an autonomous search-and-rescue drone in mountainous terrain"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["numpy"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
