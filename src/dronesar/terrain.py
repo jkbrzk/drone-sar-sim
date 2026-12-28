@@ -21,7 +21,7 @@ class Terrain:
         self._terrain_types = terrain_types
         self._cell_size_m = cell_size_m
 
-    def _cell_at(self, x_m: float, y_m: float) -> tuple[int, int]:
+    def cell_at(self, x_m: float, y_m: float) -> tuple[int, int]:
         col = int(x_m // self._cell_size_m)
         row = int(y_m // self._cell_size_m)
         rows, cols = self._elevations.shape
@@ -30,9 +30,18 @@ class Terrain:
         return row, col
 
     def elevation_at(self, x_m: float, y_m: float) -> float:
-        cell = self._cell_at(x_m, y_m)
+        cell = self.cell_at(x_m, y_m)
         return self._elevations[cell]
 
     def type_at(self, x_m: float, y_m: float) -> TerrainType:
-        cell = self._cell_at(x_m, y_m)
+        cell = self.cell_at(x_m, y_m)
         return TerrainType(self._terrain_types[cell])
+
+    def water_mask(self) -> np.ndarray:
+        return self._terrain_types == TerrainType.WATER.value
+
+    def cell_centers(self) -> tuple[np.ndarray, np.ndarray]:
+        rows, cols = self._elevations.shape
+        x, y = np.meshgrid(np.arange(cols) * self._cell_size_m + self._cell_size_m / 2, 
+                           np.arange(rows) * self._cell_size_m + self._cell_size_m / 2)
+        return x, y

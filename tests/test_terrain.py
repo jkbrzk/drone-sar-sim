@@ -67,3 +67,15 @@ def test_cell_size_must_be_positive(cell_size_m):
 def test_grids_must_have_same_shape():
     with pytest.raises(ValueError):
         Terrain(np.zeros((2, 3)), np.zeros((3, 2)), 30)
+
+def test_water_mask():
+    expected = [
+        [False, False, False],
+        [False, True, False],
+    ]
+    assert np.array_equal(make_terrain().water_mask(), expected)
+
+def test_cell_centers():
+    x, y = make_terrain().cell_centers()
+    assert np.array_equal(x, [[15, 45, 75], [15, 45, 75]])
+    assert np.array_equal(y, [[15, 15, 15], [45, 45, 45]])
